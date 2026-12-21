@@ -1,0 +1,171 @@
+/// Fact table: one row per city per day (Aug 2022 - Nov 2026). Raw value columns are hidden; use the measures in _Measures.
+table 'Air Quality'
+
+	column City
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: City
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd-mmm-yyyy
+		summarizeBy: none
+		sourceColumn: Date
+
+	column 'AQI Category'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: AQI Category
+
+	column 'Temp Mean'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: average
+		sourceColumn: Temp Mean
+
+	column 'Temp Max'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: max
+		sourceColumn: Temp Max
+
+	column 'Temp Min'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: min
+		sourceColumn: Temp Min
+
+	column 'Precipitation mm'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: sum
+		sourceColumn: Precipitation mm
+
+	column 'Wind Max kmh'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: average
+		sourceColumn: Wind Max kmh
+
+	column 'Humidity Pct'
+		dataType: double
+		isHidden
+		formatString: 0
+		summarizeBy: average
+		sourceColumn: Humidity Pct
+
+	column 'PM2.5 Mean'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: average
+		sourceColumn: PM2.5 Mean
+
+	column 'PM2.5 Max'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: max
+		sourceColumn: PM2.5 Max
+
+	column 'PM10 Mean'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: average
+		sourceColumn: PM10 Mean
+
+	column 'PM10 Max'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: max
+		sourceColumn: PM10 Max
+
+	column 'NO2 Mean'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: average
+		sourceColumn: NO2 Mean
+
+	column 'O3 Mean'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: average
+		sourceColumn: O3 Mean
+
+	column 'CO Mean'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: average
+		sourceColumn: CO Mean
+
+	column 'SO2 Mean'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: average
+		sourceColumn: SO2 Mean
+
+	column 'US AQI'
+		dataType: double
+		isHidden
+		formatString: 0
+		summarizeBy: average
+		sourceColumn: US AQI
+
+	column 'US AQI Max'
+		dataType: double
+		isHidden
+		formatString: 0
+		summarizeBy: max
+		sourceColumn: US AQI Max
+
+	column 'EU AQI'
+		dataType: double
+		isHidden
+		formatString: 0
+		summarizeBy: average
+		sourceColumn: EU AQI
+
+	column 'EU AQI Max'
+		dataType: double
+		isHidden
+		formatString: 0
+		summarizeBy: max
+		sourceColumn: EU AQI Max
+
+	partition 'Air Quality' = m
+		mode: import
+		source =
+				let
+				    Source = #"AQI Source",
+				    Kept = Table.SelectColumns(Source, {
+				        "city", "date", "aqi_category",
+				        "temperature_2m_mean", "temperature_2m_max", "temperature_2m_min", "precipitation_sum", "wind_speed_10m_max", "relative_humidity_2m_mean",
+				        "pm2_5_mean", "pm2_5_max", "pm10_mean", "pm10_max", "nitrogen_dioxide_mean", "ozone_mean", "carbon_monoxide_mean", "sulphur_dioxide_mean",
+				        "us_aqi_mean", "us_aqi_max", "european_aqi_mean", "european_aqi_max"}),
+				    Renamed = Table.RenameColumns(Kept, {
+				        {"city", "City"}, {"date", "Date"}, {"aqi_category", "AQI Category"},
+				        {"temperature_2m_mean", "Temp Mean"}, {"temperature_2m_max", "Temp Max"}, {"temperature_2m_min", "Temp Min"},
+				        {"precipitation_sum", "Precipitation mm"}, {"wind_speed_10m_max", "Wind Max kmh"}, {"relative_humidity_2m_mean", "Humidity Pct"},
+				        {"pm2_5_mean", "PM2.5 Mean"}, {"pm2_5_max", "PM2.5 Max"}, {"pm10_mean", "PM10 Mean"}, {"pm10_max", "PM10 Max"},
+				        {"nitrogen_dioxide_mean", "NO2 Mean"}, {"ozone_mean", "O3 Mean"}, {"carbon_monoxide_mean", "CO Mean"}, {"sulphur_dioxide_mean", "SO2 Mean"},
+				        {"us_aqi_mean", "US AQI"}, {"us_aqi_max", "US AQI Max"}, {"european_aqi_mean", "EU AQI"}, {"european_aqi_max", "EU AQI Max"}}),
+				    NoBlankKeys = Table.SelectRows(Renamed, each [City] <> null and [Date] <> null)
+				in
+				    NoBlankKeys
+
+	annotation PBI_ResultType = Table
+

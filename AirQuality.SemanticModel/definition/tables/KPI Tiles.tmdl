@@ -1,0 +1,63 @@
+/// Disconnected config table for the SVG KPI tiles. Each tile visual filters one Key.
+table 'KPI Tiles'
+	isHidden
+
+	column Key
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: Key
+
+	column Label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Label
+
+	column Metric
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Metric
+
+	column Format
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Format
+
+	column Accent
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Accent
+
+	partition 'KPI Tiles' = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [Key = text, Label = text, Metric = text, Format = text, Accent = text],
+				        {
+				            {"k11", "AVERAGE US AQI", "Avg US AQI", "0", "dynamic"},
+				            {"k12", "UNHEALTHY DAYS", "Unhealthy Days %", "0.0%", "#FF5C5C"},
+				            {"k13", "PM2.5 VS WHO LIMIT", "PM2.5 x WHO Limit", "x", "#FBBF24"},
+				            {"k14", "MOST POLLUTED CITY", "Most Polluted City", "text", "#FF7E00"},
+				            {"k15", "CLEANEST CITY", "Cleanest City", "text", "#2EE6A6"},
+				            {"k21", "AVERAGE US AQI", "Avg US AQI", "0", "dynamic"},
+				            {"k22", "PEAK HOURLY AQI", "Peak US AQI", "0", "#FF5C5C"},
+				            {"k23", "GOOD-AIR DAYS", "Good Days %", "0.0%", "#2EE6A6"},
+				            {"k24", "AVG PM2.5 (UG/M3)", "Avg PM2.5", "0.0", "#FF7E00"},
+				            {"k25", "WORST DAY ON RECORD", "Worst Day", "text", "#B44BE1"},
+				            {"k31", "AVG PM2.5 (UG/M3)", "Avg PM2.5", "0.0", "#FF7E00"},
+				            {"k32", "DAYS ABOVE WHO PM2.5", "Days Above WHO PM2.5 %", "0.0%", "#FF5C5C"},
+				            {"k33", "AVG NO2 - TRAFFIC", "Avg NO2", "0.0", "#7C8CFF"},
+				            {"k34", "AVG OZONE O3", "Avg O3", "0.0", "#22D3EE"},
+				            {"k35", "DOMINANT POLLUTANT", "Dominant Pollutant", "text", "#FBBF24"},
+				            {"k41", "RAIN CLEANS THE AIR BY", "Rain Cleaning Effect %", "0.0%", "#2EE6A6"},
+				            {"k42", "AQI ON DRY DAYS", "AQI on Dry Days", "0", "#FF7E00"},
+				            {"k43", "AQI ON RAINY DAYS", "AQI on Rainy Days", "0", "#22D3EE"},
+				            {"k44", "AQI ON CALM DAYS", "AQI on Calm Days", "0", "#FF5C5C"},
+				            {"k45", "AQI ON WINDY DAYS", "AQI on Windy Days", "0", "#7C8CFF"}
+				        })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

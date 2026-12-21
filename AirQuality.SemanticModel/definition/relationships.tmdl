@@ -1,0 +1,12 @@
+relationship AirQuality_City
+	fromColumn: 'Air Quality'.City
+	toColumn: City.City
+
+relationship AirQuality_Date
+	fromColumn: 'Air Quality'.Date
+	toColumn: Date.Date
+
+relationship AirQuality_Category
+	fromColumn: 'Air Quality'.'AQI Category'
+	toColumn: 'AQI Category'.'AQI Category'
+

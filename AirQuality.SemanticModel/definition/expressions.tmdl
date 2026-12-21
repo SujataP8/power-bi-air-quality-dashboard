@@ -1,0 +1,25 @@
+/// Full path of the CSV from the Kaggle zip. Change this one value if you move the file.
+expression CsvPath = "C:\Users\Admin\Downloads\archive\global_cities_aqi_climate_2022_2026.csv" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+	annotation PBI_ResultType = Text
+
+/// Reads and types the raw CSV once. Not loaded; the model tables reference it.
+expression 'AQI Source' =
+		let
+		    Source = Csv.Document(File.Contents(CsvPath), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Typed = Table.TransformColumnTypes(Promoted, {
+		        {"city", type text}, {"country", type text}, {"region", type text},
+		        {"latitude", type number}, {"longitude", type number}, {"date", type date},
+		        {"temperature_2m_mean", type number}, {"temperature_2m_max", type number}, {"temperature_2m_min", type number},
+		        {"precipitation_sum", type number}, {"wind_speed_10m_max", type number}, {"relative_humidity_2m_mean", type number},
+		        {"pm2_5_mean", type number}, {"pm2_5_max", type number}, {"pm10_mean", type number}, {"pm10_max", type number},
+		        {"nitrogen_dioxide_mean", type number}, {"ozone_mean", type number}, {"carbon_monoxide_mean", type number}, {"sulphur_dioxide_mean", type number},
+		        {"us_aqi_mean", type number}, {"us_aqi_max", type number}, {"european_aqi_mean", type number}, {"european_aqi_max", type number},
+		        {"aqi_category", type text}
+		    }, "en-US")
+		in
+		    Typed
+
+	annotation PBI_ResultType = Table
+

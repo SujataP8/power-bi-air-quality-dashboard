@@ -1,0 +1,117 @@
+/// Calendar 2022-2026, marked as the date table. Season is for the Northern Hemisphere (most cities in the data).
+table Date
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd-mmm-yyyy
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Year
+
+	column 'Month No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Month No
+
+	column Month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month No'
+
+	column 'Month Year'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month Year
+		sortByColumn: 'Month Year Sort'
+
+	column 'Month Year Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Month Year Sort
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: Month Start
+
+	column Quarter
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column Weekday
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Weekday
+		sortByColumn: 'Weekday No'
+
+	column 'Weekday No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Weekday No
+
+	column Season
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Season
+		sortByColumn: 'Season Sort'
+
+	column 'Season Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Season Sort
+
+	hierarchy 'Year-Month'
+
+		level Year
+			column: Year
+
+		level Month
+			column: Month
+
+		level Date
+			column: Date
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    StartDate = #date(2022, 1, 1),
+				    EndDate = #date(2026, 12, 31),
+				    Dates = List.Dates(StartDate, Duration.Days(EndDate - StartDate) + 1, #duration(1, 0, 0, 0)),
+				    T0 = Table.FromList(Dates, Splitter.SplitByNothing(), type table [Date = date]),
+				    T1 = Table.AddColumn(T0, "Year", each Date.Year([Date]), Int64.Type),
+				    T2 = Table.AddColumn(T1, "Month No", each Date.Month([Date]), Int64.Type),
+				    T3 = Table.AddColumn(T2, "Month", each Date.ToText([Date], "MMM", "en-US"), type text),
+				    T4 = Table.AddColumn(T3, "Month Year", each Date.ToText([Date], "MMM yy", "en-US"), type text),
+				    T5 = Table.AddColumn(T4, "Month Year Sort", each Date.Year([Date]) * 100 + Date.Month([Date]), Int64.Type),
+				    T6 = Table.AddColumn(T5, "Month Start", each Date.StartOfMonth([Date]), type date),
+				    T7 = Table.AddColumn(T6, "Quarter", each "Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    T8 = Table.AddColumn(T7, "Weekday", each Date.ToText([Date], "ddd", "en-US"), type text),
+				    T9 = Table.AddColumn(T8, "Weekday No", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),
+				    T10 = Table.AddColumn(T9, "Season Sort", each
+				        let m = Date.Month([Date]) in
+				        if m = 12 or m <= 2 then 1 else if m <= 5 then 2 else if m <= 9 then 3 else 4, Int64.Type),
+				    T11 = Table.AddColumn(T10, "Season", each {"Winter", "Spring", "Monsoon / Summer", "Autumn"}{[Season Sort] - 1}, type text)
+				in
+				    T11
+
+	annotation PBI_ResultType = Table
+

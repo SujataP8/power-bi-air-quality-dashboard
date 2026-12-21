@@ -1,0 +1,58 @@
+/// US EPA AQI bands with official colours, used for sorting, legends and conditional formatting.
+table 'AQI Category'
+
+	column 'AQI Category'
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: AQI Category
+		sortByColumn: 'Category Sort'
+
+	column 'Category Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Category Sort
+
+	column 'AQI From'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: AQI From
+
+	column 'AQI To'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: AQI To
+
+	column 'Category Colour'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Category Colour
+
+	column 'Health Advice'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Health Advice
+
+	partition 'AQI Category' = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"AQI Category" = text, #"Category Sort" = Int64.Type, #"AQI From" = Int64.Type, #"AQI To" = Int64.Type, #"Category Colour" = text, #"Health Advice" = text],
+				        {
+				            {"Good", 1, 0, 50, "#00E400", "Air quality is satisfactory."},
+				            {"Moderate", 2, 51, 100, "#FFDD00", "Unusually sensitive people should limit long outdoor exertion."},
+				            {"Unhealthy for Sensitive Groups", 3, 101, 150, "#FF7E00", "Children, elderly and people with lung disease should reduce outdoor exertion."},
+				            {"Unhealthy", 4, 151, 200, "#FF2D2D", "Everyone may feel health effects; sensitive groups more seriously."},
+				            {"Very Unhealthy", 5, 201, 300, "#B44BE1", "Health alert: everyone may experience serious effects."},
+				            {"Hazardous", 6, 301, 999, "#8F1D3A", "Emergency conditions: the whole population is affected."}
+				        })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <radialGradient id="glowA" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#22D3EE" stop-opacity="0.16"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glowB" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#7C3AED" stop-opacity="0.14"/><stop offset="1" stop-color="#7C3AED" stop-opacity="0"/></radialGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C1426"/><stop offset="1" stop-color="#080D19"/></linearGradient>
+    <linearGradient id="logo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#7C3AED"/></linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F1931"/><stop offset="1" stop-color="#0D1426"/></linearGradient>
+    <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22D3EE" stop-opacity="0.7"/><stop offset="0.35" stop-color="#7C3AED" stop-opacity="0.35"/><stop offset="1" stop-color="#7C3AED" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="#070B16"/>
+  <ellipse cx="1060" cy="0" rx="420" ry="78" fill="url(#glowA)"/>
+  <ellipse cx="420" cy="720" rx="460" ry="60" fill="url(#glowB)"/>
+  <rect x="0" y="0" width="80" height="720" fill="url(#side)"/>
+  <rect x="80" y="0" width="1" height="720" fill="#18233D"/>
+  <rect x="18" y="18" width="44" height="44" rx="12" fill="url(#logo)"/>
+  <text x="40" y="46" text-anchor="middle" font-family="Segoe UI" font-weight="700" font-size="16" fill="#FFFFFF">AQ</text>
+  <g font-family="Segoe UI" font-size="9" text-anchor="middle" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(40,124)" stroke="#5B6B85"><circle r="10"/><ellipse rx="4.5" ry="10"/><path d="M-10,0 H10"/></g>
+    <text x="40" y="154" fill="#5B6B85" stroke="none">Overview</text>
+    <rect x="8" y="178" width="64" height="64" rx="12" fill="#22D3EE" fill-opacity="0.12"/>
+    <rect x="0" y="194" width="3" height="32" rx="1.5" fill="#22D3EE"/>
+    <g transform="translate(40,204)" stroke="#22D3EE"><path d="M0,-11 a7,7 0 0 1 7,7 c0,5.5 -7,13 -7,13 c0,0 -7,-7.5 -7,-13 a7,7 0 0 1 7,-7 z"/><circle cy="-4" r="2.5"/></g>
+    <text x="40" y="234" fill="#E6EDF7" stroke="none">City</text>
+    <g transform="translate(40,284)" stroke="#5B6B85"><circle cx="-5" cy="-4" r="4"/><circle cx="6" cy="-6" r="2.5"/><circle cx="4" cy="6" r="5"/><circle cx="-7" cy="7" r="1.8"/></g>
+    <text x="40" y="314" fill="#5B6B85" stroke="none">Pollutants</text>
+    <g transform="translate(40,364)" stroke="#5B6B85"><path d="M-8,3 a5,5 0 0 1 1,-9.8 a7,7 0 0 1 13,2 a4,4 0 0 1 1,7.8 z"/><path d="M-5,7 l-2,5 M1,7 l-2,5 M7,7 l-2,5"/></g>
+    <text x="40" y="394" fill="#5B6B85" stroke="none">Weather</text>
+  </g>
+  <text x="40" y="690" text-anchor="middle" font-family="Segoe UI" font-size="8" fill="#3B4A6B">CC0 DATA</text>
+  <text x="40" y="702" text-anchor="middle" font-family="Segoe UI" font-size="8" fill="#3B4A6B">OPEN-METEO</text>
+  <text x="104" y="40" font-family="Segoe UI" font-weight="700" font-size="22" fill="#FFFFFF">City Deep Dive</text>
+  <text x="104" y="61" font-family="Segoe UI" font-size="11" fill="#8A9BB8">Pick a city and year · daily trend, smog seasons and health risk</text>
+  <rect x="104" y="72" width="420" height="2" rx="1" fill="url(#rule)"/>
+  <g font-family="Segoe UI">
+    <rect x="96.5" y="192.5" width="759" height="249" rx="14" fill="url(#panel)" stroke="#1C2946"/>
+    <text x="114" y="218" font-weight="600" font-size="12.5" fill="#E6EDF7">Daily AQI trend</text>
+    <text x="840" y="218" text-anchor="end" font-size="10" fill="#5B6B85">Grey = daily · cyan = 30-day rolling · red dash = unhealthy (150)</text>
+    <rect x="868.5" y="192.5" width="395" height="249" rx="14" fill="url(#panel)" stroke="#1C2946"/>
+    <text x="886" y="218" font-weight="600" font-size="12.5" fill="#E6EDF7">Air quality gauge</text>
+    <text x="1248" y="218" text-anchor="end" font-size="10" fill="#5B6B85">US EPA colour bands</text>
+    <rect x="96.5" y="454.5" width="759" height="249" rx="14" fill="url(#panel)" stroke="#1C2946"/>
+    <text x="114" y="480" font-weight="600" font-size="12.5" fill="#E6EDF7">Smog-season heatmap</text>
+    <text x="840" y="480" text-anchor="end" font-size="10" fill="#5B6B85">Average AQI by month and year · colour = EPA band</text>
+    <rect x="868.5" y="454.5" width="395" height="249" rx="14" fill="url(#panel)" stroke="#1C2946"/>
+    <text x="886" y="480" font-weight="600" font-size="12.5" fill="#E6EDF7">Health impact guide</text>
+    <text x="1248" y="480" text-anchor="end" font-size="10" fill="#5B6B85">Days per AQI band</text>
+  </g>
+</svg>

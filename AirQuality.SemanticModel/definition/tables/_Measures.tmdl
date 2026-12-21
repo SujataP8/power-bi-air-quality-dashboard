@@ -1,0 +1,459 @@
+/// All report measures, grouped in display folders.
+table _Measures
+
+	measure 'Avg US AQI' = AVERAGE('Air Quality'[US AQI])
+		formatString: 0
+		displayFolder: 1 Air Quality
+
+	measure 'Peak US AQI' = MAX('Air Quality'[US AQI Max])
+		formatString: 0
+		displayFolder: 1 Air Quality
+
+	measure 'Avg EU AQI' = AVERAGE('Air Quality'[EU AQI])
+		formatString: 0
+		displayFolder: 1 Air Quality
+
+	measure 'Avg PM2.5' = AVERAGE('Air Quality'[PM2.5 Mean])
+		formatString: 0.0
+		displayFolder: 1 Air Quality
+
+	measure 'Peak PM2.5' = MAX('Air Quality'[PM2.5 Max])
+		formatString: 0.0
+		displayFolder: 1 Air Quality
+
+	measure 'Avg PM10' = AVERAGE('Air Quality'[PM10 Mean])
+		formatString: 0.0
+		displayFolder: 1 Air Quality
+
+	measure 'Avg NO2' = AVERAGE('Air Quality'[NO2 Mean])
+		formatString: 0.0
+		displayFolder: 1 Air Quality
+
+	measure 'Avg O3' = AVERAGE('Air Quality'[O3 Mean])
+		formatString: 0.0
+		displayFolder: 1 Air Quality
+
+	measure 'Avg CO' = AVERAGE('Air Quality'[CO Mean])
+		formatString: 0
+		displayFolder: 1 Air Quality
+
+	measure 'Avg SO2' = AVERAGE('Air Quality'[SO2 Mean])
+		formatString: 0.0
+		displayFolder: 1 Air Quality
+
+	measure 'City Days' = COUNTROWS('Air Quality')
+		formatString: #,0
+		displayFolder: 1 Air Quality
+
+	measure 'Cities Tracked' = DISTINCTCOUNT('Air Quality'[City])
+		formatString: 0
+		displayFolder: 1 Air Quality
+
+	/// Days rated Unhealthy, Very Unhealthy or Hazardous (US AQI > 150).
+	measure 'Unhealthy Days' = CALCULATE([City Days], 'AQI Category'[Category Sort] >= 4)
+		formatString: #,0
+		displayFolder: 2 Health Risk
+
+	measure 'Unhealthy Days %' = DIVIDE([Unhealthy Days], [City Days])
+		formatString: 0.0%
+		displayFolder: 2 Health Risk
+
+	measure 'Good Days' = CALCULATE([City Days], 'AQI Category'[Category Sort] = 1)
+		formatString: #,0
+		displayFolder: 2 Health Risk
+
+	measure 'Good Days %' = DIVIDE([Good Days], [City Days])
+		formatString: 0.0%
+		displayFolder: 2 Health Risk
+
+	/// WHO 2021 guideline: 24-hour mean PM2.5 should not exceed 15 µg/m³.
+	measure 'WHO PM2.5 Limit' = 15
+		formatString: 0
+		displayFolder: 2 Health Risk
+
+	measure 'Days Above WHO PM2.5' = CALCULATE([City Days], 'Air Quality'[PM2.5 Mean] > 15)
+		formatString: #,0
+		displayFolder: 2 Health Risk
+
+	measure 'Days Above WHO PM2.5 %' = DIVIDE([Days Above WHO PM2.5], [City Days])
+		formatString: 0.0%
+		displayFolder: 2 Health Risk
+
+	/// How many times the WHO 24h PM2.5 guideline the average is (1.0x = at the limit).
+	measure 'PM2.5 x WHO Limit' = DIVIDE([Avg PM2.5], [WHO PM2.5 Limit])
+		formatString: 0.0
+		displayFolder: 2 Health Risk
+
+	measure 'Share of Days' =
+			DIVIDE(
+			    [City Days],
+			    CALCULATE([City Days], REMOVEFILTERS('AQI Category'))
+			)
+		formatString: 0.0%
+		displayFolder: 2 Health Risk
+
+	measure 'Avg Temp' = AVERAGE('Air Quality'[Temp Mean])
+		formatString: 0.0
+		displayFolder: 3 Weather
+
+	measure 'Max Temp' = MAX('Air Quality'[Temp Max])
+		formatString: 0.0
+		displayFolder: 3 Weather
+
+	measure 'Min Temp' = MIN('Air Quality'[Temp Min])
+		formatString: 0.0
+		displayFolder: 3 Weather
+
+	measure 'Avg Daily Rain' = AVERAGE('Air Quality'[Precipitation mm])
+		formatString: 0.0
+		displayFolder: 3 Weather
+
+	measure 'Total Rain' = SUM('Air Quality'[Precipitation mm])
+		formatString: #,0
+		displayFolder: 3 Weather
+
+	measure 'Avg Wind' = AVERAGE('Air Quality'[Wind Max kmh])
+		formatString: 0.0
+		displayFolder: 3 Weather
+
+	measure 'Avg Humidity' = DIVIDE(AVERAGE('Air Quality'[Humidity Pct]), 100)
+		formatString: 0%
+		displayFolder: 3 Weather
+
+	measure 'Rainy Days' = CALCULATE([City Days], 'Air Quality'[Precipitation mm] >= 1)
+		formatString: #,0
+		displayFolder: 3 Weather
+
+	measure 'AQI on Rainy Days' = CALCULATE([Avg US AQI], 'Air Quality'[Precipitation mm] >= 1)
+		formatString: 0
+		displayFolder: 3 Weather
+
+	measure 'AQI on Dry Days' = CALCULATE([Avg US AQI], 'Air Quality'[Precipitation mm] < 1)
+		formatString: 0
+		displayFolder: 3 Weather
+
+	/// How much lower the AQI is on rainy days than on dry days.
+	measure 'Rain Cleaning Effect %' = DIVIDE([AQI on Dry Days] - [AQI on Rainy Days], [AQI on Dry Days])
+		formatString: 0.0%
+		displayFolder: 3 Weather
+
+	measure 'AQI on Windy Days' = CALCULATE([Avg US AQI], 'Air Quality'[Wind Max kmh] >= 20)
+		formatString: 0
+		displayFolder: 3 Weather
+
+	measure 'AQI on Calm Days' = CALCULATE([Avg US AQI], 'Air Quality'[Wind Max kmh] < 10)
+		formatString: 0
+		displayFolder: 3 Weather
+
+	measure 'Avg US AQI PY' = CALCULATE([Avg US AQI], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: 0
+		displayFolder: 4 Trend
+
+	measure 'AQI YoY Change' = IF(NOT ISBLANK([Avg US AQI PY]), [Avg US AQI] - [Avg US AQI PY])
+		formatString: +0;-0;0
+		displayFolder: 4 Trend
+
+	measure 'AQI YoY %' = DIVIDE([AQI YoY Change], [Avg US AQI PY])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 4 Trend
+
+	measure 'AQI 30D Rolling' =
+			VAR _last = MAX('Date'[Date])
+			RETURN
+			    CALCULATE([Avg US AQI], DATESINPERIOD('Date'[Date], _last, -30, DAY))
+		formatString: 0
+		displayFolder: 4 Trend
+
+	measure 'PM2.5 30D Rolling' =
+			VAR _last = MAX('Date'[Date])
+			RETURN
+			    CALCULATE([Avg PM2.5], DATESINPERIOD('Date'[Date], _last, -30, DAY))
+		formatString: 0.0
+		displayFolder: 4 Trend
+
+	measure 'Latest Data Date' = CALCULATE(MAX('Air Quality'[Date]), REMOVEFILTERS())
+		formatString: dd mmm yyyy
+		displayFolder: 4 Trend
+
+	measure 'City AQI Rank' =
+			IF(
+			    ISINSCOPE(City[City]),
+			    RANKX(ALLSELECTED(City[City]), [Avg US AQI], , DESC, Dense)
+			)
+		formatString: 0
+		displayFolder: 5 Ranking
+
+	measure 'Most Polluted City' =
+			VAR _t = TOPN(1, FILTER(VALUES(City[City]), NOT ISBLANK([Avg US AQI])), [Avg US AQI], DESC)
+			RETURN MAXX(_t, City[City])
+		displayFolder: 5 Ranking
+
+	measure 'Most Polluted City AQI' =
+			VAR _t = TOPN(1, FILTER(VALUES(City[City]), NOT ISBLANK([Avg US AQI])), [Avg US AQI], DESC)
+			RETURN MAXX(_t, [Avg US AQI])
+		formatString: 0
+		displayFolder: 5 Ranking
+
+	measure 'Cleanest City' =
+			VAR _t = TOPN(1, FILTER(VALUES(City[City]), NOT ISBLANK([Avg US AQI])), [Avg US AQI], ASC)
+			RETURN MAXX(_t, City[City])
+		displayFolder: 5 Ranking
+
+	measure 'Cleanest City AQI' =
+			VAR _t = TOPN(1, FILTER(VALUES(City[City]), NOT ISBLANK([Avg US AQI])), [Avg US AQI], ASC)
+			RETURN MINX(_t, [Avg US AQI])
+		formatString: 0
+		displayFolder: 5 Ranking
+
+	measure 'Worst Day' =
+			VAR _t = TOPN(1, FILTER(VALUES('Date'[Date]), NOT ISBLANK([Avg US AQI])), [Avg US AQI], DESC)
+			RETURN FORMAT(MAXX(_t, 'Date'[Date]), "dd mmm yyyy")
+		displayFolder: 5 Ranking
+
+	measure 'Dominant Pollutant' =
+			VAR _p = {
+			    ("PM2.5", DIVIDE([Avg PM2.5], 15)),
+			    ("PM10", DIVIDE([Avg PM10], 45)),
+			    ("NO2", DIVIDE([Avg NO2], 25)),
+			    ("O3", DIVIDE([Avg O3], 100)),
+			    ("SO2", DIVIDE([Avg SO2], 40))
+			}
+			RETURN MAXX(TOPN(1, _p, [Value2], DESC), [Value1])
+		displayFolder: 5 Ranking
+
+	/// Hex colour of the US EPA band for the current Avg US AQI (use in conditional formatting > Field value).
+	measure 'AQI Colour' =
+			VAR _a = [Avg US AQI]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(_a), "#5B6B85",
+			        _a <= 50, "#00E400",
+			        _a <= 100, "#FFDD00",
+			        _a <= 150, "#FF7E00",
+			        _a <= 200, "#FF2D2D",
+			        _a <= 300, "#B44BE1",
+			        "#8F1D3A"
+			    )
+		displayFolder: 6 Formatting
+
+	measure 'AQI Band' =
+			VAR _a = [Avg US AQI]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(_a), BLANK(),
+			        _a <= 50, "Good",
+			        _a <= 100, "Moderate",
+			        _a <= 150, "Unhealthy for Sensitive Groups",
+			        _a <= 200, "Unhealthy",
+			        _a <= 300, "Very Unhealthy",
+			        "Hazardous"
+			    )
+		displayFolder: 6 Formatting
+
+	measure 'Category Colour' = SELECTEDVALUE('AQI Category'[Category Colour], "#E6EDF7")
+		displayFolder: 6 Formatting
+
+	measure 'YoY Colour' = IF([AQI YoY Change] > 0, "#FF5C5C", "#2EE6A6")
+		displayFolder: 6 Formatting
+
+	measure 'Header Subtitle' =
+			"31 global cities · daily data to " & FORMAT([Latest Data Date], "dd mmm yyyy") & " · Source: Open-Meteo (CAMS / ERA5)"
+		displayFolder: 6 Formatting
+
+	measure 'Selection Label' =
+			VAR _c = IF(HASONEVALUE(City[City]), VALUES(City[City]), IF(ISFILTERED(City[City]) || ISFILTERED(City[Region]), "Selected cities", "All cities"))
+			VAR _y = IF(HASONEVALUE('Date'[Year]), FORMAT(VALUES('Date'[Year]), "0"), "2022 - 2026")
+			RETURN _c & "  ·  " & _y
+		displayFolder: 6 Formatting
+
+	measure 'Worst Day AQI' = MAXX(VALUES('Date'[Date]), [Avg US AQI])
+		formatString: 0
+		displayFolder: 5 Ranking
+
+	/// Numeric value behind the selected KPI tile ('KPI Tiles'[Metric]).
+	measure 'KPI Value' =
+			SWITCH(
+			    SELECTEDVALUE('KPI Tiles'[Metric]),
+			    "Avg US AQI", [Avg US AQI],
+			    "Unhealthy Days %", [Unhealthy Days %],
+			    "PM2.5 x WHO Limit", [PM2.5 x WHO Limit],
+			    "Peak US AQI", [Peak US AQI],
+			    "Good Days %", [Good Days %],
+			    "Avg PM2.5", [Avg PM2.5],
+			    "Days Above WHO PM2.5 %", [Days Above WHO PM2.5 %],
+			    "Avg NO2", [Avg NO2],
+			    "Avg O3", [Avg O3],
+			    "Rain Cleaning Effect %", [Rain Cleaning Effect %],
+			    "AQI on Dry Days", [AQI on Dry Days],
+			    "AQI on Rainy Days", [AQI on Rainy Days],
+			    "AQI on Calm Days", [AQI on Calm Days],
+			    "AQI on Windy Days", [AQI on Windy Days]
+			)
+		displayFolder: 7 SVG Visuals
+
+	measure 'KPI Text' =
+			SWITCH(
+			    SELECTEDVALUE('KPI Tiles'[Metric]),
+			    "Most Polluted City", [Most Polluted City],
+			    "Cleanest City", [Cleanest City],
+			    "Worst Day", [Worst Day],
+			    "Dominant Pollutant", [Dominant Pollutant]
+			)
+		displayFolder: 7 SVG Visuals
+
+	measure 'KPI Text Sub' =
+			SWITCH(
+			    SELECTEDVALUE('KPI Tiles'[Metric]),
+			    "Most Polluted City", "Average AQI " & FORMAT([Most Polluted City AQI], "0"),
+			    "Cleanest City", "Average AQI " & FORMAT([Cleanest City AQI], "0"),
+			    "Worst Day", "Daily AQI " & FORMAT([Worst Day AQI], "0"),
+			    "Dominant Pollutant", "Highest ratio to WHO guideline"
+			)
+		displayFolder: 7 SVG Visuals
+
+	/// SVG KPI card (226 x 96): label, value, peak-month callout and a monthly sparkline. Show in a table with image size 226 x 96.
+	measure 'KPI Tile' =
+			VAR _key = SELECTEDVALUE('KPI Tiles'[Key])
+			VAR _label = SELECTEDVALUE('KPI Tiles'[Label])
+			VAR _fmt = SELECTEDVALUE('KPI Tiles'[Format])
+			VAR _accentRaw = SELECTEDVALUE('KPI Tiles'[Accent])
+			VAR _accent = IF(_accentRaw = "dynamic", [AQI Colour], _accentRaw)
+			VAR _isText = _fmt = "text"
+			VAR _v = [KPI Value]
+			VAR _display =
+			    IF(
+			        _isText,
+			        [KPI Text],
+			        IF(ISBLANK(_v), "-", IF(_fmt = "x", FORMAT(_v, "0.0", "en-US") & "x", FORMAT(_v, _fmt, "en-US")))
+			    )
+			VAR _months =
+			    FILTER(
+			        ADDCOLUMNS(
+			            SUMMARIZE('Air Quality', 'Date'[Month Year Sort], 'Date'[Month Year]),
+			            "@v", [KPI Value]
+			        ),
+			        NOT ISBLANK([@v])
+			    )
+			VAR _n = COUNTROWS(_months)
+			VAR _min = MINX(_months, [@v])
+			VAR _max = MAXX(_months, [@v])
+			VAR _rng = IF(_max = _min, 1, _max - _min)
+			VAR _x0 = 124
+			VAR _w = 88
+			VAR _yb = 66
+			VAR _h = 30
+			VAR _pts =
+			    ADDCOLUMNS(
+			        _months,
+			        "@x", _x0 + DIVIDE(RANKX(_months, 'Date'[Month Year Sort], , ASC) - 1, MAX(_n - 1, 1)) * _w,
+			        "@y", _yb - DIVIDE([@v] - _min, _rng) * _h
+			    )
+			VAR _line = CONCATENATEX(_pts, FORMAT([@x], "0.0", "en-US") & "," & FORMAT([@y], "0.0", "en-US"), " ", 'Date'[Month Year Sort], ASC)
+			VAR _peakRow = TOPN(1, _months, [@v], DESC)
+			VAR _peakLabel = MAXX(_peakRow, 'Date'[Month Year])
+			VAR _peakVal = MAXX(_peakRow, [@v])
+			VAR _peakTxt = IF(_fmt = "x", FORMAT(_peakVal, "0.0", "en-US") & "x", FORMAT(_peakVal, _fmt, "en-US"))
+			VAR _sub =
+			    IF(
+			        _isText,
+			        [KPI Text Sub],
+			        IF(_n > 1, "Peak " & _peakLabel & ": " & _peakTxt, "")
+			    )
+			VAR _lastRow = TOPN(1, _pts, 'Date'[Month Year Sort], DESC)
+			VAR _lx = FORMAT(MAXX(_lastRow, [@x]), "0.0", "en-US")
+			VAR _ly = FORMAT(MAXX(_lastRow, [@y]), "0.0", "en-US")
+			VAR _spark =
+			    IF(
+			        NOT _isText && _n > 1,
+			        "<polygon points='" & _x0 & "," & _yb & " " & _line & " " & (_x0 + _w) & "," & _yb & "' fill='url(#a)'/>"
+			            & "<polyline points='" & _line & "' fill='none' stroke='" & _accent & "' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>"
+			            & "<circle cx='" & _lx & "' cy='" & _ly & "' r='3.5' fill='" & _accent & "' stroke='#0D1427' stroke-width='2'/>",
+			        "<circle cx='192' cy='46' r='20' fill='none' stroke='" & _accent & "' stroke-opacity='0.25' stroke-width='8'/>"
+			            & "<circle cx='192' cy='46' r='20' fill='none' stroke='" & _accent & "' stroke-width='2' stroke-dasharray='40 86'/>"
+			            & "<circle cx='192' cy='46' r='5' fill='" & _accent & "'/>"
+			    )
+			VAR _valSize = IF(_isText, IF(LEN(_display) > 11, 17, 21), 28)
+			VAR _svg =
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='226' height='96' viewBox='0 0 226 96'>"
+			        & "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#18243F'/><stop offset='1' stop-color='#0D1427'/></linearGradient>"
+			        & "<linearGradient id='a' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='" & _accent & "' stop-opacity='0.40'/><stop offset='1' stop-color='" & _accent & "' stop-opacity='0'/></linearGradient></defs>"
+			        & "<rect x='0.5' y='0.5' width='225' height='95' rx='14' fill='url(#g)' stroke='#26365A'/>"
+			        & "<rect x='0' y='16' width='3' height='28' rx='1.5' fill='" & _accent & "'/>"
+			        & "<text x='16' y='25' font-family='Segoe UI' font-size='9.5' letter-spacing='1' fill='#8A9BB8'>" & _label & "</text>"
+			        & "<text x='16' y='60' font-family='Segoe UI Semibold' font-size='" & _valSize & "' fill='#FFFFFF'>" & _display & "</text>"
+			        & "<text x='16' y='84' font-family='Segoe UI' font-size='9.5' fill='" & _accent & "'>" & _sub & "</text>"
+			        & _spark
+			        & "</svg>"
+			RETURN
+			    IF(NOT ISBLANK(_key), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23"))
+		displayFolder: 7 SVG Visuals
+		dataCategory: ImageUrl
+
+	/// SVG semicircle gauge (380 x 210) of the average US AQI over the EPA colour bands.
+	measure 'AQI Gauge SVG' =
+			VAR _v = [Avg US AQI]
+			VAR _c = [AQI Colour]
+			VAR _band = [AQI Band]
+			VAR _cap = MIN(MAX(_v, 0), 300)
+			VAR _t = PI() * (1 - _cap / 300)
+			VAR _mx = FORMAT(190 + 130 * COS(_t), "0.0", "en-US")
+			VAR _my = FORMAT(165 - 130 * SIN(_t), "0.0", "en-US")
+			VAR _arc = " fill='none' stroke-width='22'"
+			VAR _svg =
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='380' height='210' viewBox='0 0 380 210'>"
+			        & "<path d='M60,165 A130,130 0 0 1 320,165' fill='none' stroke='#1A2540' stroke-width='34'/>"
+			        & "<path d='M60,165 A130,130 0 0 1 77.42,100'" & _arc & " stroke='#00E400'/>"
+			        & "<path d='M77.42,100 A130,130 0 0 1 125,52.42'" & _arc & " stroke='#FFDD00'/>"
+			        & "<path d='M125,52.42 A130,130 0 0 1 190,35'" & _arc & " stroke='#FF7E00'/>"
+			        & "<path d='M190,35 A130,130 0 0 1 255,52.42'" & _arc & " stroke='#FF2D2D'/>"
+			        & "<path d='M255,52.42 A130,130 0 0 1 320,165'" & _arc & " stroke='#B44BE1'/>"
+			        & "<circle cx='" & _mx & "' cy='" & _my & "' r='16' fill='#070B16' stroke='#FFFFFF' stroke-width='4'/>"
+			        & "<circle cx='" & _mx & "' cy='" & _my & "' r='7' fill='" & _c & "'/>"
+			        & "<text x='190' y='142' text-anchor='middle' font-family='Segoe UI Semibold' font-size='54' fill='#FFFFFF'>" & FORMAT(_v, "0") & "</text>"
+			        & "<text x='190' y='166' text-anchor='middle' font-family='Segoe UI' font-size='11' letter-spacing='2' fill='#8A9BB8'>US AQI</text>"
+			        & "<text x='190' y='200' text-anchor='middle' font-family='Segoe UI Semibold' font-size='15' fill='" & _c & "'>" & _band & "</text>"
+			        & "<text x='60' y='194' text-anchor='middle' font-family='Segoe UI' font-size='10' fill='#5B6B85'>0</text>"
+			        & "<text x='320' y='194' text-anchor='middle' font-family='Segoe UI' font-size='10' fill='#5B6B85'>300</text>"
+			        & "</svg>"
+			RETURN
+			    IF(NOT ISBLANK(_v), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23"))
+		displayFolder: 7 SVG Visuals
+		dataCategory: ImageUrl
+
+	/// SVG bar (150 x 18): PM2.5 as a multiple of the WHO 24h limit; white tick = 1x, full bar = 8x.
+	measure 'PM2.5 WHO Bar' =
+			VAR _r = [PM2.5 x WHO Limit]
+			VAR _w = 108
+			VAR _fill = FORMAT(MIN(_r / 8, 1) * _w, "0.0", "en-US")
+			VAR _tick = FORMAT(_w / 8, "0.0", "en-US")
+			VAR _c = SWITCH(TRUE(), _r <= 1, "#2EE6A6", _r <= 2, "#FFDD00", _r <= 4, "#FF7E00", "#FF2D2D")
+			VAR _svg =
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='150' height='18' viewBox='0 0 150 18'>"
+			        & "<rect x='0' y='5' width='" & _w & "' height='8' rx='4' fill='#1E2A45'/>"
+			        & "<rect x='0' y='5' width='" & _fill & "' height='8' rx='4' fill='" & _c & "'/>"
+			        & "<rect x='" & _tick & "' y='2' width='2' height='14' rx='1' fill='#FFFFFF' fill-opacity='0.8'/>"
+			        & "<text x='114' y='13' font-family='Segoe UI Semibold' font-size='10' fill='" & _c & "'>" & FORMAT(_r, "0.0", "en-US") & "x</text>"
+			        & "</svg>"
+			RETURN
+			    IF(NOT ISBLANK(_r), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23"))
+		displayFolder: 7 SVG Visuals
+		dataCategory: ImageUrl
+
+	column Measures
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Measures
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Measures = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

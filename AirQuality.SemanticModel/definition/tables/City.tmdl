@@ -1,0 +1,65 @@
+/// City dimension (31 cities) with a Region > Country > City hierarchy and map coordinates.
+table City
+
+	column City
+		dataType: string
+		isKey
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: City
+
+	column Country
+		dataType: string
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Country
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+
+	column Latitude
+		dataType: double
+		dataCategory: Latitude
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: Latitude
+
+	column Longitude
+		dataType: double
+		dataCategory: Longitude
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: Longitude
+
+	column 'City Label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: City Label
+
+	hierarchy Geography
+
+		level Region
+			column: Region
+
+		level Country
+			column: Country
+
+		level City
+			column: City
+
+	partition City = m
+		mode: import
+		source =
+				let
+				    Source = #"AQI Source",
+				    Cols = Table.SelectColumns(Source, {"city", "country", "region", "latitude", "longitude"}),
+				    Distinct = Table.Distinct(Cols, {"city"}),
+				    Renamed = Table.RenameColumns(Distinct, {{"city", "City"}, {"country", "Country"}, {"region", "Region"}, {"latitude", "Latitude"}, {"longitude", "Longitude"}}),
+				    Label = Table.AddColumn(Renamed, "City Label", each [City] & ", " & [Country], type text)
+				in
+				    Label
+
+	annotation PBI_ResultType = Table
+

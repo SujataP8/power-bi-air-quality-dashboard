@@ -1,0 +1,20 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	discourageImplicitMeasures
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["CsvPath","AQI Source","Air Quality","City","Date","AQI Category","_Measures","KPI Tiles"]
+
+ref table 'Air Quality'
+ref table City
+ref table Date
+ref table 'AQI Category'
+ref table _Measures
+ref table 'KPI Tiles'
+
